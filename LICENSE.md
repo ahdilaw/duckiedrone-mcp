@@ -2,4 +2,4 @@
 
 License for original project code and documentation: MIT.
 
-Duckietown, ROS 2, PX4, Apptainer, the MCP SDK and external model clients are separate projects governed by their own licenses. This repository does not redistribute their binaries or source code. Preserve any applicable upstream notices if importing code later.
+Duckietown, ROS 2, PX4, Apptainer, the MCP SDK and external model clients are separate projects governed by their own licenses. This repository does not redistribute their binaries or source code.
