@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+*.sif
+*.log
+*.pem
+*.key
+*.tar.gz
+*.zip
+*.local.json
+*.local.yaml
+original-review/

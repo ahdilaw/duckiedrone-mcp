@@ -1,0 +1,2 @@
+# The ROS worker gets rclpy and std_srvs from the Duckiedrone image.
+mcp>=1.9,<2
