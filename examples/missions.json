@@ -1,0 +1,7 @@
+{
+  "takeoff": {"actions": ["takeoff"]},
+  "altitude_step": {"actions": ["nudge_up", "nudge_down"]},
+  "square_while_hovering": {"actions": ["nudge_forward", "nudge_right", "nudge_back", "nudge_left"]},
+  "figure_eight_while_hovering": {"actions": ["nudge_forward", "nudge_right", "nudge_back", "nudge_left", "nudge_left", "nudge_back", "nudge_right", "nudge_forward"]},
+  "land": {"actions": ["land"]}
+}
