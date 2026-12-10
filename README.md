@@ -246,4 +246,4 @@ Before tagging a stable release: compare original files, pin tested dependency v
 
 ## License
 
-MIT is proposed for the project's original contributions, subject to contributor approval. See [LICENSE.md](LICENSE.md). Upstream projects retain their own licenses.
+MIT is standard for the project's original contributions. See [LICENSE.md](LICENSE.md). Upstream projects retain their own licenses.
