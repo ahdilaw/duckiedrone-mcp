@@ -1,9 +1,10 @@
 """ROS 2 Trigger adapter. Run only in the isolated Duckiedrone simulator."""
+import os
 import rclpy
 from std_srvs.srv import Trigger
 from mission import ACTIONS
 
-PREFIX = '/vdi/pid_controller_node'
+PREFIX = f"/{os.environ.get('DUCKIE_ROBOT', 'vdi')}/pid_controller_node"
 
 
 class Drone:

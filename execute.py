@@ -17,7 +17,8 @@ def run(actions, call, sleep=time.sleep, output=print):
                 output('Mission aborted. Remaining actions not sent.')
                 return 2
             if i < len(actions)-1 and (action == 'takeoff' or action.startswith('nudge_')):
-                sleep(settle_delay(result['message']))
+                extra = float(os.environ.get('DUCKIE_TAKEOFF_EXTRA', '4')) if action == 'takeoff' else 0.0
+                sleep(settle_delay(result['message']) + extra)
         except Exception as exc:
             output(f'Mission aborted: {exc}. Inspect simulator before issuing more actions.')
             return 3

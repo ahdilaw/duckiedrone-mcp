@@ -13,3 +13,5 @@ __pycache__/
 *.local.json
 *.local.yaml
 original-review/
+*.orig
+.mcp.json
