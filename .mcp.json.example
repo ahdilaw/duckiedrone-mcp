@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "duckiedrone": {
+      "command": "/ABSOLUTE/PATH/TO/duckiedrone-mcp/.venv/bin/python",
+      "args": ["/ABSOLUTE/PATH/TO/duckiedrone-mcp/drone_mcp.py"],
+      "env": {"DUCKIE_MCP_BACKEND": "docker", "DUCKIE_ROBOT": "drone", "DUCKIE_MCP_LIVE_SIM": "1"}
+    }
+  }
+}

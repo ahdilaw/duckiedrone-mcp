@@ -20,7 +20,50 @@ def _image():
     return next((p for p in candidates if p.is_file()), candidates[0])
 
 
+def _locked(fn, actions):
+    directory = Path.home()/'.cache/duckiedrone-mcp'
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (directory/'mission.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return 'Rejected: another MCP mission is in progress.'
+        return fn(actions)
+
+
+def _docker_worker(actions):
+    """Local Mac/Linux path: run execute.py inside a ROS 2 container on the dts virtual robot."""
+    import io, tarfile
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode='w') as tar:
+        for name in ('mission.py', 'drone_tools.py', 'execute.py'):
+            tar.add(ROOT/name, arcname=name)
+    robot = os.environ.get('DUCKIE_ROBOT', 'drone')
+    outer = os.environ.get('DUCKIE_DOCKER_HOST_CONTAINER', f'dts-virtual-{robot}')
+    inner = os.environ.get('DUCKIE_DOCKER_WORKER', 'mcp-pid-controller')
+    command = ['docker', 'exec', '-i', outer, 'docker', 'exec', '-i',
+               '-e', 'DUCKIE_MCP_LIVE_SIM=1', '-e', f'DUCKIE_ROBOT={robot}',
+               '-e', f"DUCKIE_TAKEOFF_EXTRA={os.environ.get('DUCKIE_TAKEOFF_EXTRA', '4')}", '-e', 'RMW_IMPLEMENTATION=rmw_zenoh_cpp',
+               inner, 'bash', '-c',
+               'set -e; source /opt/ros/jazzy/setup.bash; source /code/install/setup.bash; '
+               'd=$(mktemp -d); tar -xf - -C "$d"; cd "$d"; exec python3 -u execute.py "$@"',
+               'bash', *actions]
+    try:
+        proc = subprocess.run(command, input=buf.getvalue(), capture_output=True, timeout=180, check=False)
+    except subprocess.TimeoutExpired as exc:
+        out = (exc.stdout or b'').decode(errors='replace').strip()
+        return f'{out}\nWorker timed out; outcome unknown. Inspect simulator before sending another command.'
+    except OSError as exc:
+        return f'Worker could not start: {exc}'
+    stdout = proc.stdout.decode(errors='replace').strip()
+    if proc.returncode:
+        return f'{stdout}\nWorker exited with status {proc.returncode}. Remaining actions not sent by this worker.\n{proc.stderr.decode(errors="replace")[-2000:]}'
+    return stdout or 'No controller response; inspect simulator.'
+
+
 def _worker(actions):
+    if os.environ.get('DUCKIE_MCP_BACKEND') == 'docker':
+        return _locked(_docker_worker, actions)
     image = _image()
     if not image.is_file():
         return f'Image missing: {image}. Set SIF to the container directory.'

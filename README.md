@@ -112,6 +112,16 @@ python drone_mcp.py
 
 A stdio server waits for JSON-RPC messages. A blank terminal is normal. Connect an MCP client rather than typing plain English into the server's stdin. Keep debugging output off stdout.
 
+## Running locally on a Mac (Docker backend)
+
+If Duckiematrix runs on your own machine through `dts` (tested on macOS, Apple Silicon), you do not need the HPC/Apptainer path. Set `DUCKIE_MCP_BACKEND=docker` and the server runs each mission inside a ROS 2 container on the `dts` virtual robot.
+
+- Full reproducible procedure, scripts and known pitfalls: [`mac/RUNBOOK.md`](mac/RUNBOOK.md)
+- Claude Code: copy `.mcp.json.example` to `.mcp.json` and fill in your absolute paths
+- ChatGPT (web): `mac/chatgpt-tunnel.sh` connects the server through OpenAI's Secure MCP Tunnel (needs your own runtime key and tunnel ID in the environment; never commit them)
+
+`execute.py` now waits an extra 4 s after takeoff (`DUCKIE_TAKEOFF_EXTRA`, default 4) so the first move starts from a stable hover. This applies to every backend; set `DUCKIE_TAKEOFF_EXTRA=0` for the previous timing.
+
 ## 3. Prepare the virtual drone (live simulation only)
 
 On Oscar or another compatible cluster, start the companion HPC stack inside a persistent allocation, following that repository's instructions. For the original Oscar layout:
